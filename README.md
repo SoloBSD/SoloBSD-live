@@ -1,81 +1,89 @@
-# furybsd-livecd [![Build Status](https://api.cirrus-ci.com/github/furybsd/furybsd-livecd.svg)](https://cirrus-ci.com/github/furybsd/furybsd-livecd)
+# SoloBSD-live
 
-LiveCD builder for FuryBSD
+Build scripts for the SoloBSD live ISO, based on FreeBSD 15.
 
-## Continuous builds
+The image boots from a compressed, read-only root filesystem with a writable layer on top (`gunion` over a swap-backed disk). Changes made in the live session are lost on reboot.
 
-Continuous builds can be downloaded [here](../../releases/continuous/). __CAUTION:__ These are meant for development only. Use at your own risk. Do not use in production environments.
+## Status
 
-To minimize the amount of data when going from build to build, `.zsync` files are also provided. [More information](https://askubuntu.com/questions/54241/how-do-i-update-an-iso-with-zsync)
+| Component | Status |
+|---|---|
+| XFCE on amd64, UEFI (QEMU/KVM) | Boots to the desktop |
+| Legacy BIOS boot | Not verified |
+| Installer (`furybsd-install`) | Not verified |
+| GNOME, KDE, MATE, Lumina, Fluxbox | Not verified |
 
-It is also possible to directly download and write straight to a USB stick in one go. __Caution:__ This will OVERWRITE the entire contents of the USB stick.
+## Build requirements
 
-```
-root@FreeBSD:/ # umount /dev/daX*
-root@FreeBSD:/ # curl -L "https://github.com/probonopd/furybsd-livecd/releases/download/continuous/FuryBSD-12.1-XFCE.iso" | dd of=/dev/daX bs=4m
-```
+* A FreeBSD 15 (amd64) host, using the release you want the ISO to be based on
+* Root access
+* The `zip` package
+* At least 50 GB of free disk space (recommended)
+* An Internet connection, to download the base system and packages
 
-## System Requirements for building LiveCD
+## Building
 
-* 2 GHz dual core processor
-* 4 GiB RAM (system memory)
-* 50 GB of hard-drive space
-* Either a CD-RW/DVD-RW drive or a USB port for writing the installer media
-* FreeBSD 12.1-RELEASE or later
-
-## System Requirements for using LiveCD
-
-* 2 GHz dual core processor
-* 4 GiB RAM (system memory for physical and viritualized installs)
-* VGA capable of 1024x768 screen resolution 
-* Either a CD/DVD drive or a USB port for booting the installer media
-
-## Customize (optional)
-
-Add more packages to XFCE edition:
-```
-edit settings/packages.xfce
+```sh
+git clone https://github.com/SoloBSD/SoloBSD-live.git
+cd SoloBSD-live
+pkg install -y zip
+./build.sh xfce > build.log 2>&1; echo "exit=$?"
 ```
 
-Enable more services:
-```
-edit settings/rc.conf.xfce
+Run the commands as root. The desktop defaults to `xfce`. The other options are `gnome`, `kde`, `mate`, `lumina` and `fluxbox`.
+
+The ISO and its checksum are written to `/usr/local/solobsd/iso/`, for example `xfce-SoloBSD-15.2-amd64.iso`.
+
+Each build removes the working files of the previous one. Downloaded files are cached under `/usr/local/solobsd/amd64/cache/`.
+
+## Writing to a USB stick
+
+**This erases the whole target device.** Check the device name first with `geom disk list`.
+
+```sh
+dd if=/usr/local/solobsd/iso/xfce-SoloBSD-15.2-amd64.iso of=/dev/daX bs=4m status=progress conv=sync
 ```
 
-## Build a new release 
-Generate an ISO with XFCE:
-```
-./build.sh
-```
-Generate an ISO with Gnome3:
-```
-./build.sh gnome
-```
-Generate an ISO with KDE Plasma 5:
-```
-./build.sh kde
+## Live session
+
+The `solobsd` user logs in automatically. It has a **blank password** and passwordless `sudo`, so don't expose a live session to untrusted networks or users.
+
+The installer removes this user and the passwordless `sudo` and `doas` rules.
+
+## Customizing
+
+| Path | Contents |
+|---|---|
+| `settings/packages.common-15` | Packages for every desktop |
+| `settings/packages.<desktop>` | Packages for one desktop |
+| `settings/rc.conf.common`, `settings/rc.conf.<desktop>` | Services and system settings |
+| `settings/overlays.common`, `settings/overlays.<desktop>` | Which overlays to include |
+| `overlays/uzip/` | Files added to the live system |
+| `overlays/boot/` | Bootloader settings and the live `init_script` |
+
+One package missing from the FreeBSD repositories stops the build. To check the list before building:
+
+```sh
+pkg update
+cat settings/packages.common-15 settings/packages.xfce | sed 's/#.*//' | awk 'NF{print $1}' | sort -u |
+while read p; do
+  pkg rquery %n "${p##*/}" >/dev/null || echo "MISSING: $p"
+done
 ```
 
-## Burn
+This checks the build host's repositories, which may differ from those used inside the image.
 
-Burn the XFCE image to DVD:
+## Troubleshooting
+
+To see the boot messages from `init_script`, make sure `overlays/boot/boot/loader.conf` contains:
 
 ```
-pkg install cdrtools
-cdrecord /usr/local/furybsd/iso/FuryBSD-12.1-XFCE.iso
+boot_serial="NO"
+boot_multicons="YES"
 ```
 
-Write the XFCE image to USB stick:
-```
-sudo dd if=/usr/local/furybsd/iso/FuryBSD-12.1-XFCE.iso of=/dev/daX bs=4m status=progress
-```
+If the script fails, it prints a line starting with `init_script:` and opens a shell.
 
-## Credentials for live media
+## Credits and license
 
-There is no password for `liveuser`. The `liveuser` account is removed upon install.  There is also no root password until it is set in the installer.
-
-## Legacy repositories
-
-To keep the current furybsd organization well organized all legacy repositories which are no longer in use have been moved to the furybsd-legacy organization.
-
-https://github.com/furybsd-legacy
+SoloBSD-live derives from the FuryBSD live CD builder and includes work from helloSystem and NomadBSD (`initgfx`). See [LICENSE](LICENSE).
