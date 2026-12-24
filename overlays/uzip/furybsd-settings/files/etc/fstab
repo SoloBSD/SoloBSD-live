@@ -1,1 +1,1 @@
-/dev/md2	/	ufs	rw	0	0
+# Filesystems are mounted by the live init script / configured by the installer

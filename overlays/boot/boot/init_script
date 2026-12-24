@@ -1,0 +1,26 @@
+#!/rescue/sh
+# Run by init(8) from the read-only cd9660 root. Builds a writable root from
+# rootfs.uzip plus a swap-backed disk, then lets init chroot into it.
+PATH=/rescue
+
+fail() {
+    echo "init_script: $1"
+    echo "Dropping to a shell"
+    /rescue/sh < /dev/console > /dev/console 2>&1
+    exit 1
+}
+
+mdconfig -a -t vnode -o readonly -f /boot/rootfs.uzip -u 0 || fail "cannot attach rootfs.uzip"
+# Upper layer: must be at least as large as the lower one. Allocated lazily.
+mdconfig -a -t swap -s 64g -u 1 || fail "cannot create swap disk"
+kldload -n geom_union
+# /rescue/geom has no union "create" command, so run gunion from the image
+mount -r /dev/md0.uzip /sysroot || fail "cannot mount rootfs.uzip"
+mount -t devfs devfs /sysroot/dev || fail "cannot mount devfs"
+chroot /sysroot /sbin/gunion create md1 md0.uzip || fail "cannot create union"
+umount /sysroot/dev || fail "cannot unmount devfs"
+umount /sysroot || fail "cannot unmount rootfs.uzip"
+mount -o noatime /dev/md1-md0.uzip.union /sysroot || fail "cannot mount root"
+mount -t devfs devfs /sysroot/dev || fail "cannot mount devfs"
+kenv init_chroot=/sysroot
+exit 0

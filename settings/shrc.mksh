@@ -1,0 +1,10 @@
+# mksh also reads this file, but cannot parse the /bin/sh settings below
+if [ -n "$KSH_VERSION" ]; then
+    set -o emacs
+    HISTFILE="$HOME/.mksh_history"
+    HISTSIZE=2000
+    PS1="$(id -un)@$(hostname -s):"'${PWD} $ '
+    alias ll='ls -laFo'
+    return
+fi
+

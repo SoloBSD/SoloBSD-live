@@ -2,16 +2,12 @@ mate
 lightdm-gtk-greeter
 mate-icon-theme
 firefox
-zenity
 sysctlview
 # networkmgr
-py37-numpy
-py37-scipy
+py312-numpy
+py312-scipy
 R
-julia
-rtv
 geogebra
-mksh
 gnuplot
 geany
 geany-plugin-autoclose

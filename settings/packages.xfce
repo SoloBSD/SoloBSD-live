@@ -7,14 +7,11 @@ xfce4-xkb-plugin
 lightdm-gtk-greeter
 firefox
 xfce-icons-elementary
-zenity
 sysctlview
-py38-numpy
-py38-scipy
+py312-numpy
+py312-scipy
 R
-julia
 geogebra
-mksh
 gnuplot
 geany
 geany-plugin-autoclose

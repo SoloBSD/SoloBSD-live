@@ -9,7 +9,6 @@ xf86-input-libinput
 xf86-input-mouse
 xf86-input-vmmouse
 xf86-video-ati
-xf86-video-cirrus
 xf86-video-intel
 xf86-video-scfb
 xf86-video-vesa
@@ -18,13 +17,11 @@ xf86-video-qxl # !i386
 drm-kmod
 # drm-legacy-kmod # Does not exist in 13. FIXME: What happens to the devices that need it?
 libva-intel-driver
-drm-kmod
 # nvidia-driver # !i386 # Is now handled in build.sh initgfx()
 mesa-libs
 mesa-dri
 gpu-firmware-kmod
 open-vm-tools
-virtualbox-ose-additions
 xauth
 xinit
 setxkbmap
@@ -43,8 +40,6 @@ cpdup
 avahi-app
 nss_mdns
 openntpd
-# x11-toolkits/py-qt5-widgets was renamed to:
-devel/py-qt5-pyqt
 freedesktop-sound-theme
 # Library to access the Xorg/XFree86 Synaptics TouchPad Driver
 libsynaptics
@@ -60,6 +55,9 @@ asmctl
 b43-fwcutter
 # bwn-firmware-kmod # Exists only in ports, not in packages; need a workaround
 # daemon that loads suitable drivers for PCI and USB hardware based on a txt db of USB and PCI IDs
-dsbdriverd
 # AMD Radeon Xorg Driver, requires amdgpu KMS driver from graphics/drm-kmod
 x11-drivers/xf86-video-amdgpu
+# Used by the installer, the live user and the overlay tools
+bash
+mksh
+zenity

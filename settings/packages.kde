@@ -1,8 +1,7 @@
 # kde-baseapps # too many dependencies
 sddm
-plasma5-plasma-desktop
+plasma6-plasma-desktop
 konsole
 dolphin
 falkon
-pc-networkmanager # !i386
 ksnip

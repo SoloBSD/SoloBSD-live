@@ -1,8 +1,7 @@
-gnome3-lite
+gnome-lite
 gnome-shell-extension-dashtodock
 firefox
 icons-tango
-zenity
 sysctlview
 # networkmgr
 gdm

@@ -6,14 +6,6 @@ FSMNT="/mnt"
 SRCPOOL="livecd"
 DESTPOOL=$(zpool list -H | grep /mnt | awk -F '\t' '{print $1;}')
 
-# Cleanup memory devices created before reroot if they exist
-if [ -e "/dev/md0" ] ; then
-  /sbin/mdconfig -du md0
-fi
-if [ -e "/dev/md1" ] ; then
-  /sbin/mdconfig -du md1
-fi
-
 # Clean up any previous runs
 umount -f ${FSMNT}/dev >/dev/null 2>/dev/null || true
 zpool export -f ${DESTPOOL} >/dev/null 2>/dev/null || true
@@ -37,13 +29,15 @@ chroot ${FSMNT} cp /usr/local/etc/lightdm/lightdm.conf.sample /usr/local/etc/lig
 chroot ${FSMNT} rm /usr/local/etc/sddm.conf || true
 chroot ${FSMNT} cp /usr/local/etc/gdm/custom.conf.sample /usr/local/etc/gdm/custom.conf || true
 chroot ${FSMNT} rm /etc/rc.conf.local
-chroot ${FSMNT} pw userdel liveuser
-chroot ${FSMNT} pw groupdel liveuser
-chroot ${FSMNT} rm -rf /usr/home/liveuser
-chroot ${FSMNT} rm /opt/local/bin/furybsd-live-helper
-chroot ${FSMNT} rm /opt/local/bin/furybsd-init-helper
-chroot ${FSMNT} rm /opt/local/bin/furybsd-install
+chroot ${FSMNT} pw userdel solobsd
+chroot ${FSMNT} pw groupdel solobsd
+chroot ${FSMNT} rm -rf /usr/home/solobsd
+chroot ${FSMNT} rm /usr/local/bin/furybsd-live-helper
+chroot ${FSMNT} rm /usr/local/bin/furybsd-init-helper
+chroot ${FSMNT} rm /usr/local/bin/furybsd-install
 chroot ${FSMNT} rm /usr/local/etc/xdg/autostart/fury-helper.desktop
+chroot ${FSMNT} rm -f /usr/local/etc/sudoers.d/live-sudoers
+chroot ${FSMNT} rm -f /usr/local/etc/doas.conf
 
 # Configure the new installation
 mount -t devfs devfs ${FSMNT}/dev
