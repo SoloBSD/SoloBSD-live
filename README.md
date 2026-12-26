@@ -9,7 +9,7 @@ The image boots from a compressed, read-only root filesystem with a writable lay
 | Component | Status |
 |---|---|
 | XFCE on amd64, UEFI (QEMU/KVM) | Boots to the desktop |
-| Legacy BIOS boot | Not verified |
+| Legacy BIOS boot | Boots to the desktop |
 | Installer (`furybsd-install`) | Not verified |
 | GNOME, KDE, MATE, Lumina, Fluxbox | Not verified |
 
